@@ -18,10 +18,10 @@ Prereqs: `npm ci` in `frontend/`, `composer install` in `backend/`, `backend/.en
 1. All per-item gate commands, both halves.
 2. `npm run build` in `frontend/` (timeout 600s) — `README.md:135`.
 
-`docker compose build` is not in the gate (docker not installed locally). No CI exists in the repo (no `.github/workflows`), so CI parity is not checked.
+`docker compose build` is not in the gate (docker not installed locally). CI (`.github/workflows/ci.yml`) mirrors these gates plus `npm test`.
 
 ## Warnings
-- No frontend test runner is configured (`frontend/package.json` has no `test` script); frontend gates are typecheck + lint only.
+- Frontend unit tests: `npm test` (vitest); CI runs it.
 - Plain `php artisan test` fails at baseline: `backend/phpunit.xml:8` lists `tests/Unit`, which doesn't exist. Use `--testsuite=Feature`.
 - Local PHP is 8.5 (Homebrew): tests report `DEPR` (PDO::MYSQL_ATTR_SSL_CA, `backend/config/database.php:81`) though assertions pass; `backend/Dockerfile:3` and `composer.json:12` target PHP 8.2–8.4.
 - Backend tests use in-memory SQLite via `backend/phpunit.xml:25-26`; they never touch a real database.

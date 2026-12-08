@@ -4,19 +4,28 @@ namespace App\Controllers;
 
 use App\Models\Route;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\Rule;
 
 class RoutesController
 {
     public function index(Request $request)
     {
-        $routes = $request->user()
+        $request->validate([
+            'limit' => ['sometimes', 'integer', 'min:1'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
+        $page = $request->user()
             ->routes()
             ->with('bike:id,name,type')
             ->latest()
-            ->get();
+            ->paginate(min($request->integer('limit', 100), 200));
 
-        return response()->json(['routes' => $routes]);
+        return response()->json([
+            'routes' => $page->items(),
+            'meta' => $this->pageMeta($page),
+        ]);
     }
 
     public function show(Request $request, Route $route)
@@ -105,6 +114,16 @@ class RoutesController
             ],
             'suggestions' => $suggestions,
         ]);
+    }
+
+    private function pageMeta(LengthAwarePaginator $page): array
+    {
+        return [
+            'current_page' => $page->currentPage(),
+            'last_page' => $page->lastPage(),
+            'per_page' => $page->perPage(),
+            'total' => $page->total(),
+        ];
     }
 
     private function validateRoute(Request $request, bool $partial = false): array

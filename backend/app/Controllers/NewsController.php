@@ -32,10 +32,20 @@ class NewsController
         return response()->json(['article' => $news->load('author:id,username')]);
     }
 
-    public function adminIndex()
+    public function adminIndex(Request $request)
     {
+        $page = News::with('author:id,username')
+            ->latest()
+            ->paginate(min($request->integer('limit', 100), 200));
+
         return response()->json([
-            'articles' => News::with('author:id,username')->latest()->get(),
+            'articles' => $page->items(),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ],
         ]);
     }
 

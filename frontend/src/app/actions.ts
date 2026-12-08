@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
 import { BackendError, backendFetch } from "@/lib/backend";
+import { clientIpHeaders } from "@/lib/client-ip";
 import { z } from "zod";
 import { fitnessFor } from "@/lib/api";
 import { latLng, preferences, rideProfile } from "@/lib/routing/schema";
@@ -36,6 +38,7 @@ export async function registerAction(_: ActionState, formData: FormData): Promis
   try {
     await backendFetch("auth/register", {
       method: "POST",
+      headers: clientIpHeaders(await headers()),
       body: {
         email: formData.get("email"),
         username: formData.get("username"),

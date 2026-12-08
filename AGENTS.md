@@ -11,7 +11,7 @@ CycleLine: a cycling route planner. `frontend/` (Next.js 16 / React 19 / Auth.js
 | `backend/app/Http/Middleware/EnsureAdmin.php` | `admin` middleware alias (`backend/bootstrap/app.php:14`) |
 | `backend/routes/api.php` | All endpoints (public, `auth:sanctum`, `admin` groups) |
 | `backend/database/` | Numbered migrations (`000_`–`040_`), `DatabaseSeeder.php` |
-| `backend/tests/Feature/` | Pest tests (`AdminTest.php`, `AuthAndRoutesTest.php`) |
+| `backend/tests/Feature/` | Pest tests (`AccountTest`, `AdminTest`, `AuthAndRoutesTest`, `AuthThrottleTest`) |
 | `frontend/src/app/` | App Router pages, `actions.ts` (Server Actions), `api/` proxies |
 | `frontend/src/components/` | UI + planner components |
 | `frontend/src/lib/backend.ts`, `src/auth.ts` | Server-only API client; Auth.js config |
@@ -23,11 +23,11 @@ CycleLine: a cycling route planner. `frontend/` (Next.js 16 / React 19 / Auth.js
 | API install / serve | `composer install` (verified), `php artisan serve` (not run) | `README.md:50-58` |
 | Migrate + seed | `php artisan migrate:fresh --seed` (not run) | `README.md:56` |
 | API format check | `vendor/bin/pint --test` (verified) | `README.md:129` |
-| API tests | `php artisan test --testsuite=Feature` (5 pass, PHP 8.5 deprecations) | `.agents/gates.md` |
+| API tests | `php artisan test --testsuite=Feature` (18 pass, PHP 8.5 deprecations; verified 2026-12-08) | `.agents/gates.md` |
 | Web dev (not run) / build (verified) | `npm run dev` / `npm run build` (in `frontend/`) | `frontend/package.json:9-10` |
 | Web lint / types | `npm run lint` / `npm run typecheck` (verified) | `frontend/package.json:12-13` |
 | Full stack (not run, no docker) | `docker compose up --build` | `compose.yaml`, `README.md:91` |
-Gates: `.agents/gates.md`. Work loop: `.agents/commands/process.md`.
+CI: `.github/workflows/ci.yml` runs the same gates plus `npm test` on every PR. Gates: `.agents/gates.md`. Work loop: `.agents/commands/process.md`.
 
 ## Conventions
 - Controllers are plain classes (no base class) in `App\Controllers`; validate inline with `$request->validate()`, return `response()->json(...)` (`NewsController.php:97`).
@@ -57,7 +57,7 @@ Main session orchestrates; roles are in `.agents/roles/`: `scout`, `researcher` 
 - Tools without subagents: read the role file and follow it inline.
 
 ## Agent commands
-`.agents/commands/` (issue filing, `process.md` work loop). Gates: `.agents/gates.md`. Copilot prompts: `.github/prompts/`.
+`.agents/commands/` (issue filing, `process.md` work loop). CI: `.github/workflows/ci.yml` runs the same gates plus `npm test` on every PR. Gates: `.agents/gates.md`. Copilot prompts: `.github/prompts/`.
 
 ## Docs
 `docs/project/README.md`

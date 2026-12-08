@@ -101,3 +101,41 @@ it('stores Route Studio details with a saved route', function () {
         ->postJson('/api/routes', [...$payload, 'details' => ['unexpected' => true]])
         ->assertUnprocessable();
 });
+
+it('paginates the route list and reports totals', function () {
+    $rider = User::create([
+        'email' => 'pager@cycleline.test',
+        'username' => 'pager',
+        'password' => Hash::make('SecureRide!9'),
+    ]);
+
+    foreach (range(1, 3) as $i) {
+        $rider->routes()->create([
+            'name' => "Route {$i}",
+            'start_name' => 'A',
+            'end_name' => 'B',
+            'start_lat' => 47.37,
+            'start_lng' => 8.54,
+            'end_lat' => 47.47,
+            'end_lng' => 8.30,
+            'distance_km' => 10,
+            'duration_minutes' => 30,
+            'difficulty' => 'beginner',
+            'route_type' => 'one-way',
+            'profile' => 'road',
+            'coordinates' => [[47.37, 8.54], [47.47, 8.30]],
+        ]);
+    }
+
+    $this->actingAs($rider)
+        ->getJson('/api/routes?limit=2')
+        ->assertOk()
+        ->assertJsonCount(2, 'routes')
+        ->assertJsonPath('meta.total', 3)
+        ->assertJsonPath('meta.last_page', 2);
+
+    $this->actingAs($rider)
+        ->getJson('/api/routes')
+        ->assertOk()
+        ->assertJsonCount(3, 'routes');
+});

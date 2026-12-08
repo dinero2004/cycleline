@@ -42,6 +42,8 @@ BACKEND_URL=https://your-api-host.example/api
 
 `BACKEND_URL` is server-only. Browser requests go through Next.js Server Actions and Auth.js, so it must not use the `NEXT_PUBLIC_` prefix.
 
+Optional: set the same random `INTERNAL_API_SECRET` on the frontend and the API. The frontend then forwards the rider's IP on login/register and the API rate-limits per client (30/min) instead of one shared global bucket (120/min). Without it, behaviour is unchanged.
+
 Recommended release flow:
 
 1. Deploy a preview from a feature branch.

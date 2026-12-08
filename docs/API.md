@@ -51,7 +51,7 @@ The `login` value may be a username or email address.
 | `POST` | `/bikes` | Add a bike |
 | `PATCH` | `/bikes/{bike}` | Update an owned bike |
 | `DELETE` | `/bikes/{bike}` | Remove an owned bike |
-| `GET` | `/routes` | List the current rider’s routes |
+| `GET` | `/routes` | List the current rider’s routes (paginated: `limit` default 100, max 200, `page`; response includes `meta`) |
 | `POST` | `/routes` | Save a calculated route |
 | `GET` | `/routes/{route}` | Read an owned route |
 | `PATCH` | `/routes/{route}` | Update an owned route |
