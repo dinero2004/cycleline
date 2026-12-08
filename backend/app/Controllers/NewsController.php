@@ -84,26 +84,6 @@ class NewsController
         return response()->json(['message' => 'Article deleted.']);
     }
 
-    public function generateDraft(Request $request)
-    {
-        $payload = $request->validate([
-            'topic' => ['required', 'string', 'min:3', 'max:100'],
-            'category' => ['required', 'string', 'max:40'],
-        ]);
-
-        $topic = trim($payload['topic']);
-
-        return response()->json([
-            'draft' => [
-                'title' => Str::title($topic).': what riders need to know',
-                'excerpt' => "A practical CycleLine briefing on {$topic}, with the details that matter before your next ride.",
-                'body' => "Why it matters\n\n{$topic} is changing how local riders plan, prepare, and move. Start with the conditions, check your equipment, and choose a route that fits your current fitness—not the ride you wish you had trained for.\n\nWhat to do next\n\nReview the latest local guidance, save a route in CycleLine, and share your plan with someone before you leave. Small preparation choices make the biggest difference once the road tilts upward.",
-                'category' => $payload['category'],
-                'status' => 'draft',
-            ],
-        ]);
-    }
-
     private function validateArticle(Request $request, bool $partial = false): array
     {
         $prefix = $partial ? 'sometimes' : 'required';

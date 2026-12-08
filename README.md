@@ -18,7 +18,8 @@ This repository is a full rebuild of the original Create React App prototype.
 - Rider profile, weekly distance goal, and preferred distance
 - Public cycling news journal
 - Admin user/role management, password reset, ride-data reset, and deletion
-- Admin news draft generation, draft saving, publishing, and deletion
+- Admin news drafts written by AI (needs `ANTHROPIC_API_KEY` or an OpenAI-compatible server, same settings as the route assistant), draft saving, publishing, and deletion
+- History-based route suggestions
 - Responsive UI, keyboard-visible controls, reduced-motion support, and mobile navigation
 - Dark and light themes (persisted, default follows the system)
 - Route Studio: draw on the map, snap to road, waypoints, alternatives, loops, surface mix,
