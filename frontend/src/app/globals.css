@@ -717,6 +717,20 @@ h3 {
   color: var(--ink);
 }
 
+.suggestion-example {
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  width: fit-content;
+}
+
+.suggestion-reason {
+  opacity: 0.8;
+}
+
 .target-pill,
 .dashboard-news-grid {
   display: grid;

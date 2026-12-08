@@ -38,7 +38,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/users/{user}', [AdminController::class, 'destroyUser']);
 
         Route::get('/news', [NewsController::class, 'adminIndex']);
-        Route::post('/news/generate-draft', [NewsController::class, 'generateDraft']);
         Route::post('/news', [NewsController::class, 'store']);
         Route::patch('/news/{news}', [NewsController::class, 'update']);
         Route::delete('/news/{news}', [NewsController::class, 'destroy']);

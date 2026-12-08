@@ -55,7 +55,7 @@ export function createOpenAICompatibleProvider({
             method: "POST",
             signal,
             headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-            body: JSON.stringify({ model, messages, tools, stream: true, max_tokens: maxTokens, temperature: 0.2 }),
+            body: JSON.stringify({ model, messages, ...(tools.length ? { tools } : {}), stream: true, max_tokens: maxTokens, temperature: 0.2 }),
           });
           if (!response.ok || !response.body) {
             // 404 from Ollama usually means the model isn't pulled: `ollama pull <AI_OPENAI_MODEL>`.

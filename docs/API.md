@@ -51,12 +51,12 @@ The `login` value may be a username or email address.
 | `POST` | `/bikes` | Add a bike |
 | `PATCH` | `/bikes/{bike}` | Update an owned bike |
 | `DELETE` | `/bikes/{bike}` | Remove an owned bike |
-| `GET` | `/routes` | List the current rider’s routes |
+| `GET` | `/routes` | List the current rider’s routes (paginated: `limit` default 100, max 200, `page`; response includes `meta`) |
 | `POST` | `/routes` | Save a calculated route |
 | `GET` | `/routes/{route}` | Read an owned route |
 | `PATCH` | `/routes/{route}` | Update an owned route |
 | `DELETE` | `/routes/{route}` | Delete an owned route |
-| `GET` | `/routes/suggestions` | Get fitness-aware route suggestions |
+| `GET` | `/routes/suggestions` | Top 3 suggestions from the rider's saved routes (favourites, distance close to target, bike match), padded with labelled example routes |
 
 ### Save route
 
@@ -99,7 +99,6 @@ Every endpoint below requires both Sanctum authentication and `is_admin = true`.
 | `POST` | `/admin/users/{user}/reset-password` | Set password and revoke all tokens |
 | `DELETE` | `/admin/users/{user}` | Delete an account and owned records |
 | `GET` | `/admin/news` | List drafts and published articles |
-| `POST` | `/admin/news/generate-draft` | Generate an editable starter draft |
 | `POST` | `/admin/news` | Create a draft or published article |
 | `PATCH` | `/admin/news/{news}` | Update an article |
 | `DELETE` | `/admin/news/{news}` | Delete an article |

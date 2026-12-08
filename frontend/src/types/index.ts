@@ -74,6 +74,8 @@ export interface RouteSuggestion {
   distance_km: number;
   difficulty: FitnessLevel;
   surface: string;
+  reason: string;
+  example: boolean;
 }
 
 export interface AdminUser extends UserProfile {

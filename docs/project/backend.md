@@ -16,7 +16,7 @@ JSON API for accounts, profile, bikes, routes, suggestions, news and administrat
 - Bike create/update run in `DB::transaction` to keep a single default (`BikeController.php:24,45`).
 - Route suggestions: `GET /routes/suggestions` before `apiResource('/routes')` (`api.php:27-28`); logic at `RoutesController.php:56`.
 - Admin: reset-data runs in a transaction (`AdminController.php:63`); reset-password deletes all tokens (`:84`).
-- News: slug = slug(title) + 5 random chars (`NewsController.php:122`); `generate-draft` returns a templated draft, no external AI (`:77-95`).
+- News: slug = slug(title) + 5 random chars (`NewsController.php:122`); news drafts are generated in the frontend (`frontend/src/lib/news-draft.ts`).
 - Public news only returns `status = published` (`NewsController.php:17`, `:30`).
 
 ## Extension points

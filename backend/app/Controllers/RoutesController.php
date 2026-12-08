@@ -3,20 +3,30 @@
 namespace App\Controllers;
 
 use App\Models\Route;
+use App\Services\RouteSuggester;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\Rule;
 
 class RoutesController
 {
     public function index(Request $request)
     {
-        $routes = $request->user()
+        $request->validate([
+            'limit' => ['sometimes', 'integer', 'min:1'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
+        $page = $request->user()
             ->routes()
             ->with('bike:id,name,type')
             ->latest()
-            ->get();
+            ->paginate(min($request->integer('limit', 100), 200));
 
-        return response()->json(['routes' => $routes]);
+        return response()->json([
+            'routes' => $page->items(),
+            'meta' => $this->pageMeta($page),
+        ]);
     }
 
     public function show(Request $request, Route $route)
@@ -53,58 +63,19 @@ class RoutesController
         return response()->json(['message' => 'Route deleted.']);
     }
 
-    public function suggestions(Request $request)
+    public function suggestions(Request $request, RouteSuggester $suggester)
     {
-        $user = $request->user()->load('bikes');
-        $averageDistance = (float) ($user->routes()->avg('distance_km') ?: $user->preferred_distance);
-        $levelTargets = ['beginner' => 18, 'intermediate' => 38, 'advanced' => 68];
-        $target = max($levelTargets[$user->fitness_level], (int) round($averageDistance));
-        $defaultBike = $user->bikes->firstWhere('is_default', true) ?? $user->bikes->first();
+        return response()->json($suggester->suggest($request->user()));
+    }
 
-        $suggestions = [
-            [
-                'id' => 'lake-zurich',
-                'title' => 'Lake Zurich tempo ride',
-                'start_name' => 'Bürkliplatz, Zürich',
-                'end_name' => 'Rapperswil railway station',
-                'start' => [47.3663, 8.5414],
-                'end' => [47.2266, 8.8184],
-                'distance_km' => max(32, min(48, $target)),
-                'difficulty' => $user->fitness_level,
-                'surface' => 'Paved lakeside roads',
-            ],
-            [
-                'id' => 'limmat-flow',
-                'title' => 'Limmat riverside flow',
-                'start_name' => 'Zürich Hauptbahnhof',
-                'end_name' => 'Baden railway station',
-                'start' => [47.3782, 8.5402],
-                'end' => [47.4763, 8.3078],
-                'distance_km' => max(22, min(35, $target)),
-                'difficulty' => $user->fitness_level === 'advanced' ? 'intermediate' : 'beginner',
-                'surface' => 'Mixed cycleway and quiet roads',
-            ],
-            [
-                'id' => 'uetliberg',
-                'title' => 'Uetliberg climbing session',
-                'start_name' => 'Zürich Enge',
-                'end_name' => 'Uetliberg station',
-                'start' => [47.3642, 8.5311],
-                'end' => [47.3519, 8.4870],
-                'distance_km' => max(14, min(26, $target - 8)),
-                'difficulty' => 'advanced',
-                'surface' => 'Steep road and compact gravel',
-            ],
+    private function pageMeta(LengthAwarePaginator $page): array
+    {
+        return [
+            'current_page' => $page->currentPage(),
+            'last_page' => $page->lastPage(),
+            'per_page' => $page->perPage(),
+            'total' => $page->total(),
         ];
-
-        return response()->json([
-            'profile' => [
-                'fitness_level' => $user->fitness_level,
-                'target_distance_km' => $target,
-                'bike' => $defaultBike,
-            ],
-            'suggestions' => $suggestions,
-        ]);
     }
 
     private function validateRoute(Request $request, bool $partial = false): array

@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { clientIpHeaders } from "@/lib/client-ip";
 import type { FitnessLevel } from "@/types";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -18,7 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         login: { label: "Username or email", type: "text" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials.login || !credentials.password) {
           return null;
         }
@@ -30,6 +31,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             headers: {
               Accept: "application/json",
               "Content-Type": "application/json",
+              ...clientIpHeaders(request.headers),
             },
             body: JSON.stringify({
               login: credentials.login,
