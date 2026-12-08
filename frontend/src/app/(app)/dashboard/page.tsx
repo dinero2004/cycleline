@@ -169,8 +169,10 @@ export default async function DashboardPage() {
             <article key={suggestion.id} className={`suggestion-card suggestion-${index + 1}`}>
               <div className="suggestion-number">0{index + 1}</div>
               <span>{suggestion.surface}</span>
+              {suggestion.example && <em className="suggestion-example">Example</em>}
               <h3>{suggestion.title}</h3>
               <p>{suggestion.start_name} → {suggestion.end_name}</p>
+              <small className="suggestion-reason">{suggestion.reason}</small>
               <div>
                 <strong>{suggestion.distance_km} km</strong>
                 <small>{suggestion.difficulty}</small>
