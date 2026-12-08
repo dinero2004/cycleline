@@ -62,7 +62,7 @@ function NewsComposer() {
   const [category, setCategory] = useState("Local");
   const [imageUrl, setImageUrl] = useState("");
   const [status, setStatus] = useState<"draft" | "published">("draft");
-
+  const [aiDraft, setAiDraft] = useState(false);
   function generate() {
     if (topic.trim().length < 3) {
       toast.error("Add a topic first.");
@@ -78,6 +78,7 @@ function NewsComposer() {
       setTitle(response.draft.title ?? "");
       setExcerpt(response.draft.excerpt ?? "");
       setBody(response.draft.body ?? "");
+      setAiDraft(true);
       toast.success(response.message);
     });
   }
@@ -99,6 +100,7 @@ function NewsComposer() {
         setExcerpt("");
         setBody("");
         setImageUrl("");
+        setAiDraft(false);
       } else {
         toast.error(response.message);
       }
@@ -136,6 +138,7 @@ function NewsComposer() {
           {isPending ? <LoaderCircle className="spin" size={17} /> : <Sparkles size={17} />}
           Generate starter draft
         </button>
+        {aiDraft && <p className="field-hint">AI draft – review before publishing.</p>}
       </div>
 
       <div className="stack-form">

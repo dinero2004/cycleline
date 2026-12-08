@@ -10,6 +10,7 @@ import { z } from "zod";
 import { fitnessFor } from "@/lib/api";
 import { latLng, preferences, rideProfile } from "@/lib/routing/schema";
 import { routingService } from "@/lib/routing/service";
+import { DraftError, generateNewsDraft, NEWS_CATEGORIES } from "@/lib/news-draft";
 import { toBackendRoute, type StudioSaveInput } from "@/lib/studio";
 import type { NewsArticle } from "@/types";
 
@@ -300,21 +301,40 @@ export async function adminDeleteUserAction(formData: FormData) {
   revalidatePath("/admin");
 }
 
+const draftRequest = z.object({
+  topic: z.string().trim().min(3).max(200),
+  category: z.enum(NEWS_CATEGORIES),
+});
+
 export async function generateNewsDraftAction(input: {
   topic: string;
   category: string;
 }): Promise<{ ok: boolean; message: string; draft?: Partial<NewsArticle> }> {
+  const session = await tokenOrRedirect();
+
+  // Laravel is the authority on admin rights; the JWT flag is frozen at login.
   try {
-    const session = await tokenOrRedirect();
-    const response = await backendFetch<{ draft: Partial<NewsArticle> }>("admin/news/generate-draft", {
-      method: "POST",
-      token: session.accessToken,
-      body: input,
-    });
-    return { ok: true, message: "Draft generated.", draft: response.draft };
+    await backendFetch("admin/news?limit=1", { token: session.accessToken });
   } catch (error) {
-    const result = actionError(error);
-    return { ok: false, message: result.message };
+    if (error instanceof BackendError && error.status === 403) {
+      return { ok: false, message: "Not allowed." };
+    }
+    return { ok: false, message: actionError(error).message };
+  }
+
+  const request = draftRequest.safeParse(input);
+  if (!request.success) {
+    return { ok: false, message: "Add a topic of at least 3 characters and pick a category." };
+  }
+
+  try {
+    const draft = await generateNewsDraft(request.data);
+    return { ok: true, message: "Draft generated.", draft: { ...draft, status: "draft" } };
+  } catch (error) {
+    if (error instanceof DraftError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "Something went wrong. Please try again." };
   }
 }
 
