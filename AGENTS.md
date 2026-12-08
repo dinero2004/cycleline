@@ -23,7 +23,7 @@ CycleLine: a cycling route planner. `frontend/` (Next.js 16 / React 19 / Auth.js
 | API install / serve | `composer install` (verified), `php artisan serve` (not run) | `README.md:50-58` |
 | Migrate + seed | `php artisan migrate:fresh --seed` (not run) | `README.md:56` |
 | API format check | `vendor/bin/pint --test` (verified) | `README.md:129` |
-| API tests | `php artisan test --testsuite=Feature` (18 pass, PHP 8.5 deprecations; verified 2026-12-08) | `.agents/gates.md` |
+| API tests | `php artisan test --testsuite=Feature` (25 pass, PHP 8.5 deprecations; verified 2026-12-08) | `.agents/gates.md` |
 | Web dev (not run) / build (verified) | `npm run dev` / `npm run build` (in `frontend/`) | `frontend/package.json:9-10` |
 | Web lint / types | `npm run lint` / `npm run typecheck` (verified) | `frontend/package.json:12-13` |
 | Full stack (not run, no docker) | `docker compose up --build` | `compose.yaml`, `README.md:91` |
