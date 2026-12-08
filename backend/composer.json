@@ -12,7 +12,7 @@
         "php": "^8.2",
         "laravel/framework": "^12.64",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^2.9",
+        "laravel/tinker": "^3.2",
         "spatie/laravel-typescript-transformer": "^2.5"
     },
     "require-dev": {
